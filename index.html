@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Nike Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #075e54;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: #075e54;
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .user-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .call-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .call-btns button {
+            background: #25D366;
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        /* Users Bar */
+        .users-bar {
+            background: #128C7E;
+            padding: 8px 12px;
+            overflow-x: auto;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .user-chip {
+            display: inline-block;
+            background: #075e54;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            margin-right: 8px;
+            font-size: 13px;
+        }
+
+        .user-chip.active {
+            background: #34B7F1;
+        }
+
+        /* Messages Area */
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            background: #e5ddd5;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 8px 12px;
+            border-radius: 18px;
+            margin-bottom: 8px;
+            word-wrap: break-word;
+            font-size: 14px;
+        }
+
+        .message.sent {
+            background: #dcf8c5;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .message.received {
+            background: white;
+            align-self: flex-start;
+        }
+
+        .message-name {
+            font-size: 11px;
+            font-weight: bold;
+            color: #075e54;
+            margin-bottom: 3px;
+        }
+
+        .message-time {
+            font-size: 10px;
+            color: #888;
+            text-align: right;
+            margin-top: 3px;
+        }
+
+        /* Input Area - FIXED for mobile */
+        .input-area {
+            background: white;
+            padding: 10px 12px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-shrink: 0;
+            border-top: 1px solid #ddd;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px 14px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            background: #f5f5f5;
+        }
+
+        .input-area button {
+            background: #075e54;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #075e54;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .login-card {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 20px;
+            text-align: center;
+            width: 85%;
+            max-width: 300px;
+        }
+
+        .login-card h1 {
+            color: #075e54;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .login-card button {
+            background: #075e54;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 25px;
+            width: 100%;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        /* Video Call */
+        .video-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: black;
+            z-index: 200;
+        }
+
+        .remote-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .local-video {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 100px;
+            height: 140px;
+            border-radius: 10px;
+            border: 2px solid white;
+            object-fit: cover;
+        }
+
+        .call-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .call-controls button {
+            background: rgba(50,50,60,0.8);
+            border: none;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 50px;
+            font-size: 18px;
+        }
+
+        .call-controls .end {
+            background: #dc3545;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            z-index: 300;
+        }
+
+        .online-count {
+            font-size: 12px;
+            background: #25D366;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<!-- Login -->
+<div class="login-screen" id="loginScreen">
+    <div class="login-card">
+        <h1>💬 Nike Chat</h1>
+        <input type="text" id="username" placeholder="अपना नाम लिखें" maxlength="15">
+        <input type="text" id="roomCode" placeholder="रूम कोड (1234)" maxlength="4" value="1234">
+        <button onclick="join()">✨ ज्वाइन करें ✨</button>
+    </div>
+</div>
+
+<!-- Main App -->
+<div id="app" style="display: none; height: 100vh; display: flex; flex-direction: column;">
+    <div class="header">
+        <span class="user-name" id="userName"></span>
+        <div class="call-btns">
+            <button onclick="startVoice()">🎤</button>
+            <button onclick="startVideo()">📹</button>
+        </div>
+    </div>
+    
+    <div class="users-bar" id="usersBar">
+        <span>लोड हो रहा...</span>
+    </div>
+    
+    <div class="messages-area" id="messagesArea">
+        <div style="text-align:center;color:#888;">👋 नमस्ते!</div>
+    </div>
+    
+    <div class="input-area">
+        <input type="text" id="msgInput" placeholder="मैसेज लिखें..." onkeypress="if(event.key==='Enter') sendMsg()">
+        <button onclick="sendMsg()">📤 भेजें</button>
+    </div>
+</div>
+
+<!-- Video Call -->
+<div class="video-modal" id="videoModal">
+    <video class="remote-video" id="remoteVideo" autoplay playsinline></video>
+    <video class="local-video" id="localVideo" autoplay muted playsinline></video>
+    <div class="call-controls">
+        <button onclick="toggleMic()">🎤</button>
+        <button onclick="toggleCam()">📹</button>
+        <button onclick="switchCam()">🔄</button>
+        <button class="end" onclick="endCall()">🔴</button>
+    </div>
+</div>
+
+<script>
+    // Firebase Config
+    const firebaseConfig = {
+        apiKey: "AIzaSyBZuW2L9FIbkdGPNC8e7f9Tr8ygepxTpYk",
+        authDomain: "socialsite-238815.firebaseapp.com",
+        databaseURL: "https://socialsite-238815-default-rtdb.firebaseio.com",
+        projectId: "socialsite-238815",
+        storageBucket: "socialsite-238815.firebasestorage.app",
+        messagingSenderId: "733894538955",
+        appId: "1:733894538955:web:92efe01ead27702136cd4e"
+    };
+    
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    
+    // Variables
+    let currentUser = "";
+    let currentRoom = "";
+    let targetUser = "";
+    let localStream = null;
+    let pc = null;
+    let activeCall = false;
+    let camera = 'user';
+    
+    // Join Chat
+    function join() {
+        let name = document.getElementById('username').value.trim();
+        let room = document.getElementById('roomCode').value.trim();
+        
+        if(!name) { alert("नाम लिखें!"); return; }
+        if(!room) room = "1234";
+        
+        currentUser = name;
+        currentRoom = room;
+        
+        document.getElementById('userName').innerHTML = name;
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('app').style.display = 'flex';
+        
+        // Setup presence
+        const userRef = db.ref('rooms/' + currentRoom + '/users/' + currentUser);
+        userRef.set({ name: currentUser, online: true });
+        userRef.onDisconnect().remove();
+        
+        // Show online users
+        db.ref('rooms/' + currentRoom + '/users').on('value', (snap) => {
+            let users = snap.val() || {};
+            let userList = Object.keys(users);
+            let bar = document.getElementById('usersBar');
+            
+            if(userList.length === 0) {
+                bar.innerHTML = '<span>कोई ऑनलाइन नहीं</span>';
+            } else {
+                bar.innerHTML = userList.map(u => `
+                    <span class="user-chip ${targetUser === u ? 'active' : ''}" onclick="selectUser('${u}')">
+                        ${u} ${u === currentUser ? '(आप)' : ''}
+                    </span>
+                `).join('');
+            }
+        });
+        
+        // Listen messages
+        db.ref('rooms/' + currentRoom + '/messages').on('child_added', (snap) => {
+            let msg = snap.val();
+            if(msg.from !== currentUser) {
+                showMsg(msg.text, msg.from, msg.time, false);
+            }
+        });
+        
+        // Signaling for calls
+        db.ref('signaling/' + currentUser).on('child_added', async (snap) => {
+            let data = snap.val();
+            if(data.type === 'offer' && !activeCall) {
+                targetUser = data.from;
+                await handleOffer(data.sdp, data.video);
+                snap.ref.remove();
+            } else if(data.type === 'answer' && pc) {
+                await pc.setRemoteDescription(new RTCSessionDescription({ type: 'answer', sdp: data.sdp }));
+                snap.ref.remove();
+            } else if(data.type === 'ice' && pc) {
+                await pc.addIceCandidate(new RTCIceCandidate(data.candidate));
+                snap.ref.remove();
+            } else if(data.type === 'end') {
+                endCall();
+                snap.ref.remove();
+            }
+        });
+        
+        showNotify("✅ चैट में जुड़ गए!");
+    }
+    
+    function selectUser(user) {
+        if(user === currentUser) return;
+        targetUser = user;
+        showNotify(`💬 ${user} से बात कर रहे हैं`);
+        // Update active style
+        document.querySelectorAll('.user-chip').forEach(el => {
+            el.classList.remove('active');
+            if(el.innerText.includes(user)) el.classList.add('active');
+        });
+    }
+    
+    function sendMsg() {
+        let input = document.getElementById('msgInput');
+        let text = input.value.trim();
+        if(!text) return;
+        if(!targetUser) { showNotify("पहले कोई यूजर चुनें!"); return; }
+        
+        let msg = {
+            text: text,
+            from: currentUser,
+            to: targetUser,
+            time: new Date().toLocaleTimeString()
+        };
+        
+        db.ref('rooms/' + currentRoom + '/messages').push(msg);
+        showMsg(text, currentUser, msg.time, true);
+        input.value = '';
+    }
+    
+    function showMsg(text, from, time, isSent) {
+        let area = document.getElementById('messagesArea');
+        if(area.children[0]?.innerText.includes("नमस्ते")) area.innerHTML = '';
+        
+        let div = document.createElement('div');
+        div.className = `message ${isSent ? 'sent' : 'received'}`;
+        div.innerHTML = `
+            <div class="message-name">${from}</div>
+            <div>${escapeHtml(text)}</div>
+            <div class="message-time">${time}</div>
+        `;
+        area.appendChild(div);
+        area.scrollTop = area.scrollHeight;
+    }
+    
+    // Video Call Functions
+    async function startVideo() {
+        if(!targetUser) { showNotify("पहले यूजर चुनें!"); return; }
+        if(activeCall) return;
+        activeCall = true;
+        
+        await setupStream(true);
+        createPeer(true);
+        
+        let offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        
+        db.ref('signaling/' + targetUser).push({
+            type: 'offer',
+            from: currentUser,
+            sdp: offer.sdp,
+            video: true
+        });
+        
+        document.getElementById('videoModal').style.display = 'flex';
+    }
+    
+    async function startVoice() {
+        if(!targetUser) { showNotify("पहले यूजर चुनें!"); return; }
+        if(activeCall) return;
+        activeCall = true;
+        
+        await setupStream(false);
+        createPeer(false);
+        
+        let offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        
+        db.ref('signaling/' + targetUser).push({
+            type: 'offer',
+            from: currentUser,
+            sdp: offer.sdp,
+            video: false
+        });
+        
+        showNotify("📞 वॉइस कॉल शुरू...");
+    }
+    
+    async function handleOffer(sdp, isVideo) {
+        await setupStream(isVideo);
+        createPeer(isVideo);
+        await pc.setRemoteDescription(new RTCSessionDescription({ type: 'offer', sdp }));
+        let answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        
+        db.ref('signaling/' + targetUser).push({
+            type: 'answer',
+            from: currentUser,
+            sdp: answer.sdp
+        });
+        
+        if(isVideo) document.getElementById('videoModal').style.display = 'flex';
+    }
+    
+    async function setupStream(isVideo) {
+        if(localStream) localStream.getTracks().forEach(t => t.stop());
+        localStream = await navigator.mediaDevices.getUserMedia({
+            audio: true,
+            video: isVideo ? { facingMode: camera } : false
+        });
+        document.getElementById('localVideo').srcObject = localStream;
+    }
+    
+    function createPeer(isVideo) {
+        let config = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+        pc = new RTCPeerConnection(config);
+        
+        localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+        
+        pc.ontrack = (e) => {
+            document.getElementById('remoteVideo').srcObject = e.streams[0];
+        };
+        
+        pc.onicecandidate = (e) => {
+            if(e.candidate) {
+                db.ref('signaling/' + targetUser).push({
+                    type: 'ice',
+                    from: currentUser,
+                    candidate: e.candidate
+                });
+            }
+        };
+    }
+    
+    function toggleMic() {
+        if(localStream) {
+            let track = localStream.getAudioTracks()[0];
+            if(track) track.enabled = !track.enabled;
+        }
+    }
+    
+    function toggleCam() {
+        if(localStream) {
+            let track = localStream.getVideoTracks()[0];
+            if(track) track.enabled = !track.enabled;
+        }
+    }
+    
+    async function switchCam() {
+        camera = camera === 'user' ? 'environment' : 'user';
+        if(activeCall) {
+            await setupStream(true);
+            // Replace tracks in peer
+            let senders = pc.getSenders();
+            let videoSender = senders.find(s => s.track?.kind === 'video');
+            if(videoSender) {
+                videoSender.replaceTrack(localStream.getVideoTracks()[0]);
+            }
+        }
+    }
+    
+    function endCall() {
+        if(pc) pc.close();
+        if(localStream) localStream.getTracks().forEach(t => t.stop());
+        if(targetUser) {
+            db.ref('signaling/' + targetUser).push({ type: 'end', from: currentUser });
+        }
+        activeCall = false;
+        document.getElementById('videoModal').style.display = 'none';
+        showNotify("📞 कॉल समाप्त");
+    }
+    
+    function showNotify(msg) {
+        let n = document.createElement('div');
+        n.className = 'notification';
+        n.innerText = msg;
+        document.body.appendChild(n);
+        setTimeout(() => n.remove(), 2000);
+    }
+    
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+</script>
+</body>
+</html>
